@@ -5,3 +5,5 @@ unzip butler.zip
 
 # GNU unzip tends to not set the executable bit even though it's set in the .zip
 chmod +x ./butler
+
+./butler -V
