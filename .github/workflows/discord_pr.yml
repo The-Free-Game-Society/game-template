@@ -1,3 +1,4 @@
+# This workflow sends a notification to a Discord channel when a review is requested on a pull request.
 name: Discord review
 on:
   pull_request:
@@ -12,4 +13,4 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_REVIEW_WEBHOOK }}
         uses: Ilshidur/action-discord@master
         with:
-          args: 'Review requested for PR: ${{ github.event.pull_request.html_url }}'
+          args: "Review requested for PR: ${{ github.event.pull_request.html_url }}"
