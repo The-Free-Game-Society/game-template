@@ -1,28 +1,29 @@
 # ProjectTemplate
 
-
 ## License
 
 This project is dual-licensed:
+
 - `CC BY-NC-SA 4.0` for all assets
 - `MIT` for everything else
 
 ## Programming automation & tools
 
 1. Clone the repo, and run the setup scripts:
-    1. Linux:
-    ```
-    ./setup.sh
-    ```
-    1. Windows:
-    ```
-    pip install -r requirements.txt
-    pre-commit install
-    pre-commit run --all-files
-    ```
-2. Optional recommended software:
-    - Editor: [VSCode](https://code.visualstudio.com/) full IDE with advanced functionality compared to the Godot Editor, but needs to be configured properly with the [GDScript Formatter and Linter Extension](https://marketplace.visualstudio.com/items?itemName=EddieDover.gdscript-formatter-linter)
+   1. Linux:
 
+   ```
+   ./setup.sh
+   ```
+
+   1. Windows:
+
+   ```
+   setup.bat
+   ```
+
+2. Optional recommended software:
+   - Editor: [VSCode](https://code.visualstudio.com/) full IDE with advanced functionality compared to the Godot Editor, but needs to be configured properly with the [GDScript Formatter and Linter Extension](https://marketplace.visualstudio.com/items?itemName=EddieDover.gdscript-formatter-linter)
 
 ## Important programming notes
 
