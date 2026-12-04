@@ -10,19 +10,20 @@ This project is dual-licensed:
 ## Programming automation & tools
 
 1. Clone the repo, and run the setup scripts:
-   1. Linux:
+
+   Linux:
 
    ```
    ./setup.sh
    ```
 
-   1. Windows:
+   Windows:
 
    ```
    setup.bat
    ```
 
-2. Optional recommended software:
+3. Optional recommended software:
    - Editor: [VSCode](https://code.visualstudio.com/) full IDE with advanced functionality compared to the Godot Editor, but needs to be configured properly with the [GDScript Formatter and Linter Extension](https://marketplace.visualstudio.com/items?itemName=EddieDover.gdscript-formatter-linter)
 
 ## Important programming notes
