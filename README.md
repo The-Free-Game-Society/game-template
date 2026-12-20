@@ -23,8 +23,11 @@ This project is dual-licensed:
    setup.bat
    ```
 
-3. Optional recommended software:
+2. Optional recommended software:
    - Editor: [VSCode](https://code.visualstudio.com/) full IDE with advanced functionality compared to the Godot Editor, but needs to be configured properly with the [GDScript Formatter and Linter Extension](https://marketplace.visualstudio.com/items?itemName=EddieDover.gdscript-formatter-linter)
+
+3. Optional GUT (Godot Unit Testing) addon:
+   - The automation expects optional GUT tests to be found in `project/tests/unit/`
 
 ## Important programming notes
 
