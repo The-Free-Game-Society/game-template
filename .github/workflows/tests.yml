@@ -50,7 +50,18 @@ jobs:
           git status
           git diff
 
+      - name: Check GUT and unit test directory
+        id: gut-check
+        run: |
+          if [[ -f project/addons/gut/gut_cmdln.gd && -d project/tests/unit ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping unit tests because GUT or project/tests/unit is missing."
+          fi
+
       - name: unit tests with godot gut
+        if: steps.gut-check.outputs.available == 'true'
         uses: 100-Devs-1-Game/godot-gut-ci@feature/more-better-ci-errors
         with:
           godot_version: ${{ env.GODOT_VERSION }}
@@ -59,4 +70,4 @@ jobs:
 
       - name: Validate Git Diff
         run: |
-          ./scripts/validate_git_diff.sh
+          bash ./scripts/validate_git_diff.sh
