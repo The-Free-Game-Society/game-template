@@ -55,7 +55,7 @@ jobs:
         with:
           godot_version: ${{ env.GODOT_VERSION }}
           gut_params: -gdir=res://tests/unit
-          project_path: src
+          project_path: project
 
       - name: Validate Git Diff
         run: |
