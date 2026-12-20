@@ -26,7 +26,7 @@ repos:
     hooks:
       - id: check-snake-paths
         name: Check snake_case directory and file names
-        entry: ./.hooks/check_snake_paths.py
+        entry: python ./.hooks/check_snake_paths.py
         language: python
         language_version: python3
         exclude: '^\.github/|src/external/|src/addons/|README\.md$|LICENSE$|^.pre-commit-config.yaml$'
@@ -40,7 +40,7 @@ repos:
       #  always_run: true
       - id: helpful-hints
         name: Display helpful hints
-        entry: ./.hooks/helpful_hints.py
+        entry: python ./.hooks/helpful_hints.py
         language: python
         language_version: python3
         pass_filenames: false

@@ -30,7 +30,7 @@ jobs:
       - name: Run Validation
         run: |
           set -eo pipefail
-          ./.hooks/validate_godot_project.py --project-root src/
+          python3 ./.hooks/validate_godot_project.py --project-root project/
 
   tests:
     # The type of runner that the job will run on
