@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 import sys
-import os
-import re
 
 
 def main():
 
-    print("If you get any linting errors, please look at the `gdlintrc` file for the rules to follow.")
+    print("Run `python scripts/gdstyle.py check project/` to inspect GDScript lint issues.")
+    print("Run `python scripts/gdstyle.py fmt project/` to format GDScript files.")
     return 0
 
 if __name__ == "__main__":

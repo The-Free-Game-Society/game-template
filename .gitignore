@@ -26,6 +26,8 @@ mono_crash.*.json
 
 # Python ignores
 .venv
+.cache/gdstyle/
+__pycache__/
 
 # VSCode specific ignores
 .vscode/
