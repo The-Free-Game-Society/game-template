@@ -23,13 +23,13 @@ Install Git, Git LFS, and Python 3.9 or newer before running setup. Setup downlo
    ```
    setup.bat
    ```
-
-2. Run gdstyle through the shared wrapper.
+2. Optional recommended software:
+   - Editor: [VSCode](https://code.visualstudio.com/) full IDE with advanced functionality compared to the Godot Editor, but needs to be configured properly with the [GDScript Formatter and Linter Extension](https://marketplace.visualstudio.com/items?itemName=EddieDover.gdscript-formatter-linter)
    - Check lint with `python scripts/gdstyle.py check project/`.
    - Format with `python scripts/gdstyle.py fmt project/` or check formatting with `python scripts/gdstyle.py fmt --check project/`.
-   - On systems where Python 3 is named `python3`, use that command instead.
-
-Windows x64, Linux x64, and macOS Intel/Apple Silicon are supported. The first run needs internet access. Later runs reuse the cached binary, including in CI. The version and release checksums are maintained together in `scripts/gdstyle.py`.
+   
+3. Optional GUT (Godot Unit Testing) addon:
+   - The automation expects optional GUT tests to be found in `project/tests/unit/`
 
 ## Important programming notes
 
