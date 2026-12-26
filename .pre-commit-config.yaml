@@ -14,19 +14,26 @@ repos:
       exclude: '\.(tres|tscn)$'
       always_run: true
 
-  # GDScript Toolkit
-  - repo: https://github.com/Scony/godot-gdscript-toolkit
-    rev: 4.5.0
-    hooks:
-      - id: gdformat
-      - id: gdlint
-
   # Local repo
   - repo: local
     hooks:
+      - id: gdstyle-fmt
+        name: Format GDScript with gdstyle
+        entry: python scripts/gdstyle.py fmt
+        language: python
+        language_version: python3
+        files: '\.gd$'
+        exclude: '^project/addons/'
+      - id: gdstyle
+        name: Lint GDScript with gdstyle
+        entry: python scripts/gdstyle.py check
+        language: python
+        language_version: python3
+        files: '\.gd$'
+        exclude: '^project/addons/'
       - id: check-snake-paths
         name: Check snake_case directory and file names
-        entry: ./.hooks/check_snake_paths.py
+        entry: python ./.hooks/check_snake_paths.py
         language: python
         language_version: python3
         exclude: '^\.github/|src/external/|src/addons/|README\.md$|LICENSE$|^.pre-commit-config.yaml$'
@@ -40,10 +47,10 @@ repos:
       #  always_run: true
       - id: helpful-hints
         name: Display helpful hints
-        entry: ./.hooks/helpful_hints.py
+        entry: python ./.hooks/helpful_hints.py
         language: python
         language_version: python3
         pass_filenames: false
         verbose: true
 
-exclude: '^src/addons/'
+exclude: '^project/addons/'

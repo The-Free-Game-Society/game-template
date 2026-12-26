@@ -14,7 +14,10 @@ jobs:
     steps:
     - uses: actions/checkout@v3
     - uses: actions/setup-python@v3
-    - uses: Scony/godot-gdscript-toolkit@master
+    - name: Test gdstyle wrapper
+      run: python3 -m unittest discover -s scripts/tests
+    - name: Install pinned gdstyle binary
+      run: python3 scripts/gdstyle.py install
     - uses: pre-commit/action@v3.0.1
 
   # This could be a pre-commit hook but it's quite expensive, so we only run it on CI
@@ -30,7 +33,7 @@ jobs:
       - name: Run Validation
         run: |
           set -eo pipefail
-          ./.hooks/validate_godot_project.py --project-root src/
+          python3 ./.hooks/validate_godot_project.py --project-root project/
 
   tests:
     # The type of runner that the job will run on
@@ -50,13 +53,24 @@ jobs:
           git status
           git diff
 
+      - name: Check GUT and unit test directory
+        id: gut-check
+        run: |
+          if [[ -f project/addons/gut/gut_cmdln.gd && -d project/tests/unit ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping unit tests because GUT or project/tests/unit is missing."
+          fi
+
       - name: unit tests with godot gut
+        if: steps.gut-check.outputs.available == 'true'
         uses: 100-Devs-1-Game/godot-gut-ci@feature/more-better-ci-errors
         with:
           godot_version: ${{ env.GODOT_VERSION }}
           gut_params: -gdir=res://tests/unit
-          project_path: src
+          project_path: project
 
       - name: Validate Git Diff
         run: |
-          ./scripts/validate_git_diff.sh
+          bash ./scripts/validate_git_diff.sh

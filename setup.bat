@@ -20,6 +20,7 @@ echo.
 
 rem --- Actual setup ---
 %PY% -m pip install -r requirements.txt || goto :setup_failed
+%PY% scripts/gdstyle.py install || goto :setup_failed
 %PY% -m pre_commit install || goto :setup_failed
 
 %PY% -m pre_commit run --all-files
