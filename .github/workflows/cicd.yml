@@ -244,3 +244,4 @@ jobs:
           name: test-logs
           path: /tmp/test_linux_release.log
           retention-days: 7
+          
