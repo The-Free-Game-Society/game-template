@@ -33,6 +33,23 @@ jobs:
           git status
           git diff
 
+      - name: Disable editor-only gdstyle extension for headless build
+        run: |
+          cp project/project.godot /tmp/test-game-project.godot
+          cp project/addons/gdstyle/gdstyle.gdextension /tmp/test-game-gdstyle.gdextension
+          python3 - <<'PY'
+          from pathlib import Path
+
+          project_file = Path("project/project.godot")
+          text = project_file.read_text()
+          text = text.replace(
+              '[editor_plugins]\n\nenabled=PackedStringArray("res://addons/gdstyle/plugin.cfg")\n\n',
+              "",
+          )
+          project_file.write_text(text)
+          PY
+          mv project/addons/gdstyle/gdstyle.gdextension /tmp/test-game-gdstyle.gdextension.disabled
+
       - name: Build game
         id: build
         # Use latest version (see releases for all versions)
@@ -45,10 +62,18 @@ jobs:
           use_preset_export_path: true
           archive_output: true
           export_debug: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          verbose: true
+
+      - name: Restore gdstyle editor extension
+        if: always()
+        run: |
+          cp /tmp/test-game-project.godot project/project.godot
+          cp /tmp/test-game-gdstyle.gdextension project/addons/gdstyle/gdstyle.gdextension
+          rm -f /tmp/test-game-gdstyle.gdextension.disabled
 
       - name: Validate Git Diff
         run: |
-          ./scripts/validate_git_diff.sh
+          bash ./scripts/validate_git_diff.sh
 
       - name: Debug - Show build outputs
         run: |
@@ -59,7 +84,7 @@ jobs:
           else
             echo "Build directory does not exist!"
           fi
-          
+
           echo ""
           echo "=== Archive Directory ==="
           echo "Path: ${{ steps.build.outputs.archive_directory }}"
@@ -68,7 +93,7 @@ jobs:
           else
             echo "Archive directory does not exist!"
           fi
-          
+
           echo ""
           echo "=== All ZIP files in workspace ==="
           find . -name "*.zip" -type f 2>/dev/null || echo "No zip files found"
@@ -103,6 +128,7 @@ jobs:
         uses: ncipollo/release-action@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          allowUpdates: true
           generateReleaseNotes: true
           tag: ${{ github.ref_name }}
           artifacts: |
@@ -149,21 +175,21 @@ jobs:
       - name: Unzip artifact
         run: |
           mkdir -p ./test_game
-          
+
           # Find the zip file (handles nested paths)
           ZIP_FILE=$(find ./linux-build -name "linux_release.zip" -o -name "*.zip" | head -n 1)
-          
+
           if [ -z "$ZIP_FILE" ]; then
             echo "ERROR: No zip file found in artifact!"
             exit 1
           fi
-          
+
           echo "Unzipping: $ZIP_FILE"
           unzip "$ZIP_FILE" -d ./test_game
-          
+
           # Make executable
           chmod +x ./test_game/* 2>/dev/null || true
-          
+
           echo "=== Test game directory ==="
           ls -la ./test_game
 
@@ -172,14 +198,14 @@ jobs:
         run: |
           # Try to find the executable
           EXECUTABLE=$(find ./test_game -type f -executable -name "*.x86_64" | head -n 1)
-          
+
           if [ -z "$EXECUTABLE" ]; then
             echo "ERROR: No executable found!"
             echo "Contents of test_game:"
             ls -laR ./test_game
             exit 1
           fi
-          
+
           echo "Found executable: $EXECUTABLE"
           echo "executable=$EXECUTABLE" >> $GITHUB_OUTPUT
 
@@ -190,7 +216,7 @@ jobs:
 
           TEMP_FILE=/tmp/test_linux_release.log
           EXECUTABLE="${{ steps.find_exe.outputs.executable }}"
-          
+
           echo "Running: $EXECUTABLE"
           $EXECUTABLE --headless --render-thread safe --single-threaded-scene --verbose --quit-after 1000 2>&1 | tee $TEMP_FILE
 
@@ -244,4 +270,3 @@ jobs:
           name: test-logs
           path: /tmp/test_linux_release.log
           retention-days: 7
-          
