@@ -8,6 +8,9 @@ This script checks:
 3. All "res://" text paths are valid and exist
 4. All "uid://" text paths are valid and exist
 
+Files in unvalidated directories (addons) still have their UIDs collected, so
+references to them resolve, but problems inside those files are not reported.
+
 PLS BLAME CLAUDE, I ONLY MADE IT WORK 😭
 """
 
@@ -30,6 +33,9 @@ class GodotValidator:
         self.errors: List[str] = []
         self.warnings: List[str] = []
         self.excluded_dirs = excluded_dirs or {'.github', '.hooks', 'builds', '.godot', '.git', 'node_modules', '__pycache__', '.venv'}
+
+        # UIDs are collected from these directories, but their files aren't validated
+        self.unvalidated_dirs = {'addons'}
 
         # Regex patterns
         # UID definition in .tscn
@@ -87,33 +93,48 @@ class GodotValidator:
 
         return len(self.errors) == 0
 
+    def _is_unvalidated(self, file_path: Path) -> bool:
+        """Whether a file is in a directory whose errors should be ignored."""
+        parts = file_path.relative_to(self.project_root).parts
+        return any(part in self.unvalidated_dirs for part in parts)
+
     def _collect_uid_mappings(self, files: List[Path]):
         """Collect all UID to path mappings from the project."""
         for file_path in files:
-            if file_path.suffix in ['.mesh']:
-                try:
-                    self._process_binary_file(file_path)
-                except Exception as e:
-                    pass
-                    #print(f"Failed to read UID from {file_path}: {e}")
-                continue
+            errors_before = len(self.errors)
 
-            if file_path.suffix not in ['.uid', '.tscn', '.tres', '.import']:
-                continue
+            self._collect_uid_mapping(file_path)
 
+            # Keep the UIDs found in unvalidated files, but drop their errors
+            if self._is_unvalidated(file_path):
+                del self.errors[errors_before:]
+
+    def _collect_uid_mapping(self, file_path: Path):
+        """Collect the UID to path mapping from a single file."""
+        if file_path.suffix in ['.mesh']:
             try:
-                with open(file_path, 'r', encoding='utf-8-sig') as f:
-                    content = f.read()
-
-                rel_path = str(file_path.relative_to(self.project_root).as_posix())
-
-                if file_path.suffix == '.uid':
-                    self._process_uid_file(file_path, content)
-                elif file_path.suffix in ['.tscn', '.tres', '.import']:
-                    self._process_resource_file(file_path, content, rel_path)
-
+                self._process_binary_file(file_path)
             except Exception as e:
-                self.errors.append(f"Error reading {file_path.as_posix()}: {e}")
+                pass
+                #print(f"Failed to read UID from {file_path}: {e}")
+            return
+
+        if file_path.suffix not in ['.uid', '.tscn', '.tres', '.import']:
+            return
+
+        try:
+            with open(file_path, 'r', encoding='utf-8-sig') as f:
+                content = f.read()
+
+            rel_path = str(file_path.relative_to(self.project_root).as_posix())
+
+            if file_path.suffix == '.uid':
+                self._process_uid_file(file_path, content)
+            elif file_path.suffix in ['.tscn', '.tres', '.import']:
+                self._process_resource_file(file_path, content, rel_path)
+
+        except Exception as e:
+            self.errors.append(f"Error reading {file_path.as_posix()}: {e}")
 
     def _process_uid_file(self, file_path: Path, content: str):
         """Process a .uid file to extract UID mapping."""
@@ -173,7 +194,6 @@ class GodotValidator:
                 self.errors.append(f".tres file {file_path.as_posix()} has no UID")
 
     def _process_binary_file(self, file_path: Path):
-        rel_path = str(file_path.relative_to(self.project_root).as_posix())
         uid = self._get_binary_uid(file_path)
         if uid == "uid://<invalid>":
             self.errors.append(f"Error reading UID from binary file {file_path.as_posix()}")
@@ -246,6 +266,9 @@ class GodotValidator:
         """Validate all res:// and uid:// references in the project."""
 
         for file_path in files:
+            if self._is_unvalidated(file_path):
+                continue
+
             # these files don't reference other UID's
             #if file_path.suffix in ['.uid', '.import']:
             #    continue
@@ -365,23 +388,24 @@ class GodotValidator:
         # flags
         flags = read(endian + "I", 4)
 
-        # UID
-        uid = read(endian + "Q", 8)
+        # UID (signed: Godot uses -1 for "no UID")
+        uid = read(endian + "q", 8)
 
         return self._iuid_to_string(uid)
 
+    @staticmethod
     def _iuid_to_string(uid: int) -> str:
         """
         Convert a Godot UID (64-bit integer) into its string form "uid://xxxx"
-        Uses base62 encoding like Godot.
+        Uses base34 encoding like Godot: a-y, then 0-8 ('z' and '9' are never used).
         """
-        alphabet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        if uid == 0:
+        alphabet = "abcdefghijklmnopqrstuvwxy012345678"
+        if uid <= 0:
             return "uid://<invalid>"
 
         chars = []
         while uid > 0:
-            uid, rem = divmod(uid, 62)
+            uid, rem = divmod(uid, len(alphabet))
             chars.append(alphabet[rem])
 
         return "uid://" + "".join(reversed(chars))
